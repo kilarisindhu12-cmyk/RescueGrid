@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Play, RotateCcw } from 'lucide-react';
 import { EocMap } from '../components/EocMap';
 import { formatShortTime, severityTextClass } from '../components/StatusText';
@@ -38,6 +38,16 @@ export function DigitalTwinPage({
   );
   const [customDemandMultiplier, setCustomDemandMultiplier] = useState(1.0);
   const [includeLiveWeather, setIncludeLiveWeather] = useState(true);
+
+  useEffect(() => {
+    setScenarioName(state.incident.title);
+    setDisasterType(state.incident.disasterType);
+    setSeverity(state.incident.severity);
+    setAffectedPopulation(state.incident.affectedPopulation);
+    setAffectedCommunitiesCount(state.incident.affectedCommunitiesCount);
+    setBlockedRoadsCount(state.incident.blockedRoadsCount);
+    setReplenishmentLeadTimeDays(state.incident.replenishmentLeadTimeDays);
+  }, [state.incident]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -105,37 +105,11 @@ ${JSON.stringify(promptPayload, null, 2)}`;
   }
 
   try {
-    const promptPayload = {
-      incidentTitle: input.incidentTitle,
-      disasterType: input.disasterType,
-      severity: input.severity,
-      affectedPopulation: input.affectedPopulation,
-      operatorRevisionNote: input.operatorRevisionNote || 'None',
-      conflicts: input.conflicts.map((c) => ({
-        conflictId: c.id,
-        topic: c.topic,
-        resourceName: c.resourceName,
-        zoneName: c.zoneName,
-        resourceAgentProposal: c.resourceAgentProposal,
-        riskAgentRecommendation: c.riskAgentRecommendation,
-        predictionAgentWarning: c.predictionAgentWarning,
-        deterministicRevisedAllocation: c.revisedAllocation,
-        availableCap: c.availableCap,
-      })),
-    };
-
     const response = await ai.models.generateContent({
       model: 'gemini-4-hydrogen',
-      contents: `You are Agent 5 (AI Negotiation Agent) in RescueGrid AI, an Emergency Operations Center decision-support system.
-Analyze the resource allocation conflicts below between the Resource Allocation Agent, Risk Assessment Agent, and Predictive Shortage Agent.
-Provide clear, concise, operational reasoning for each conflict and an executive rationale for the final compromise.
-IMPORTANT: You must NOT invent inventory numbers or exceed availableCap. All numeric constraints are validated deterministically by the backend. Keep explanations grounded in the simulated scenario data provided.
-
-Scenario & Conflicts:
-${JSON.stringify(promptPayload, null, 2)}`,
+      contents: userPrompt,
       config: {
-        systemInstruction:
-          'You are a senior emergency logistics negotiation specialist. Return concise, practical operational rationale in structured JSON. Never fabricate live data or claim routes are verified safe.',
+        systemInstruction,
         thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         responseMimeType: 'application/json',
         responseSchema: {
@@ -191,10 +165,35 @@ ${JSON.stringify(promptPayload, null, 2)}`,
         : [],
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown Gemini API error';
+    const openRouterRes = await callOpenRouterNegotiation(userPrompt, systemInstruction);
+    if (openRouterRes) {
+      return {
+        provider: 'openrouter-llm',
+        notice:
+          'Gemini API unavailable; negotiation reasoning generated via OpenRouter fallback and validated against inventory caps.',
+        overallRationale: openRouterRes.overallRationale,
+        conflictRationales: openRouterRes.conflictRationales,
+      };
+    }
+
+    const rawMessage = error instanceof Error ? error.message : 'Unknown Gemini API error';
+    let friendlyReason = rawMessage;
+    if (rawMessage.includes('PERMISSION_DENIED') || rawMessage.includes('403')) {
+      friendlyReason =
+        'Gemini API permission denied (403) — check your GEMINI_API_KEY in Settings > Secrets.';
+    } else if (rawMessage.includes('API_KEY_INVALID') || rawMessage.includes('400')) {
+      friendlyReason =
+        'Gemini API key invalid (400) — verify GEMINI_API_KEY in Settings > Secrets.';
+    } else if (rawMessage.includes('RESOURCE_EXHAUSTED') || rawMessage.includes('429')) {
+      friendlyReason =
+        'Gemini API quota reached (429) — check quota or billing in Settings > Secrets.';
+    } else if (friendlyReason.length > 140) {
+      friendlyReason = `${friendlyReason.slice(0, 140)}...`;
+    }
+
     return {
       provider: 'deterministic-fallback',
-      notice: `Gemini API unavailable (${message}). Executed deterministic constraint negotiation fallback.`,
+      notice: `${friendlyReason} Executed deterministic constraint negotiation fallback.`,
       overallRationale:
         'Allocations were resolved deterministically to prioritize Critical-risk communities while strictly capping distributed quantities within verified stock.',
       conflictRationales: input.conflicts.map((c) => ({
@@ -202,7 +201,7 @@ ${JSON.stringify(promptPayload, null, 2)}`,
         rationale: c.rationale,
         priorityBoostFactor: 1.0,
       })),
-      errorCode: message,
+      errorCode: friendlyReason,
     };
   }
 }
