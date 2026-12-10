@@ -1,0 +1,6 @@
+{
+  "name": "RescueGrid AI",
+  "description": "Autonomous Disaster Digital Twin and Multi-Agent Emergency Response Swarm for predictive shortage analysis, resource negotiation, logistics optimization, and human-approved relief coordination.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

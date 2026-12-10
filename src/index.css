@@ -1,0 +1,98 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root,
+  [data-eoc-theme="abyssal"] {
+    --eoc-canvas: #0A1720;
+    --eoc-sidebar: #0F202C;
+    --eoc-panel: #142836;
+    --eoc-inset: #081219;
+    --eoc-border: rgba(148, 163, 184, 0.2);
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  [data-eoc-theme="maritime"] {
+    --eoc-canvas: #0F172A;
+    --eoc-sidebar: #142038;
+    --eoc-panel: #192744;
+    --eoc-inset: #0B1221;
+    --eoc-border: rgba(148, 163, 184, 0.22);
+  }
+
+  [data-eoc-theme="graphite"] {
+    --eoc-canvas: #161920;
+    --eoc-sidebar: #1C2029;
+    --eoc-panel: #222733;
+    --eoc-inset: #11141A;
+    --eoc-border: rgba(148, 163, 184, 0.22);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--eoc-canvas);
+    color: #E2E8F0;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Dark EOC Leaflet Map Overrides */
+.leaflet-container {
+  font-family: var(--font-sans) !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(10, 23, 32, 0.9) !important;
+  color: #94A3B8 !important;
+  font-size: 11px !important;
+  border-top: 1px solid var(--eoc-border);
+  border-left: 1px solid var(--eoc-border);
+}
+
+.leaflet-control-attribution a {
+  color: #38BDF8 !important;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--eoc-panel) !important;
+  color: #E2E8F0 !important;
+  border: 1px solid var(--eoc-border);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6) !important;
+}
+
+.leaflet-popup-close-button {
+  color: #94A3B8 !important;
+}
+
+/* Custom subtle scrollbars for EOC panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--eoc-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #273B4E;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3B546C;
+}
